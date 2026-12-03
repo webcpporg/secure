@@ -179,7 +179,7 @@ secret safe. Code that branches on a secret leaks through the branch whatever
 DIT says.
 * *Not arithmetic on registers alone.* The writes of the register carry a
 `memory` clobber, which orders them against memory accesses and calls (the
-backends' out-of-line C calls, a volatile accumulator), not against arithmetic
+backends' out-of-line C calls, the bytes a comparison reads), not against arithmetic
 on registers, which the compiler may move across them: the same limit as every
 program that sets DIT.
 * *Not where it is not covered*, per the table, and not on a CPU without
