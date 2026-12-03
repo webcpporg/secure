@@ -82,10 +82,12 @@ table's end selects no entry, whatever the index's width: even `SIZE_MAX` and a
 *What `value_barrier` is.* It returns its argument, hidden from the optimiser,
 so that it cannot reason about which values a mask may take and turn the
 arithmetic that uses it back into a branch. On GCC and clang it is an empty
-`asm volatile` statement with the value in a register; the `volatile` keeps the
-compiler from merging, hoisting or dropping the statement. On MSVC and on
-WebAssembly, which have no such statement, it is a round trip through a
-`volatile` local. In a constant expression it is the identity. It holds the
+`asm volatile` statement with the value in a register, WebAssembly included,
+where the register is a local; the `volatile` keeps the compiler from merging,
+hoisting or dropping the statement. On MSVC, which has no such statement, it is
+a round trip through a `volatile` local. Not on WebAssembly: there the round
+trip is a store and a load of linear memory, and under wasmtime an AMD EPYC 9V74
+took longer for a round trip of a nonzero value than of zero. In a constant expression it is the identity. It holds the
 value in this one place: it does not stop the compiler from transforming the
 code around it.
 

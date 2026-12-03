@@ -105,11 +105,14 @@ namespace constant_time {
  * a mask may take and turn the arithmetic that uses it back into a branch.
  *
  * On GCC and clang it is an empty `asm volatile` statement with the value in a register
- * (BoringSSL's `value_barrier_w`); the `volatile` keeps the compiler from merging, hoisting or
- * dropping the statement, which has an output and would otherwise be an ordinary expression; on
- * MSVC and on WebAssembly, which have no such statement, and under MemorySanitizer, which would
- * report the statement's input when it is a secret marked uninitialised, a round trip through a
- * `volatile` local.
+ * (BoringSSL's `value_barrier_w`), WebAssembly included, where the register is a local; the
+ * `volatile` keeps the compiler from merging, hoisting or dropping the statement, which has an
+ * output and would otherwise be an ordinary expression. On MSVC, which has no such statement,
+ * and under MemorySanitizer, which would report the statement's input when it is a secret marked
+ * uninitialised, it is a round trip through a `volatile` local. Not on WebAssembly: there the
+ * round trip is a store and a load of linear memory, which wasmtime compiles to the host's, and
+ * an AMD EPYC 9V74 took longer for a round trip of a nonzero value than of zero, under wasmtime
+ * and not natively (constant_time_equal's dudect case on wasip2, 2026-12-03).
  * In a constant expression it is the identity. The barrier holds the value in this one place: it
  * does not stop the compiler from transforming the code around it.
  *
@@ -122,7 +125,7 @@ template <detail::mask_word U>
     if (std::is_constant_evaluated()) {
         return word_value;
     }
-#if (defined(__GNUC__) || defined(__clang__)) && !defined(__wasm__)
+#if defined(__GNUC__) || defined(__clang__)
     if constexpr (detail::memory_sanitizer) {
         return detail::volatile_round_trip(word_value);
     } else {

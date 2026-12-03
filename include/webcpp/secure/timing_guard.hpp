@@ -215,7 +215,7 @@ inline bool probe_dit() noexcept {
  * runs as well when an exception ends the scope, with DIT as it was in the scope (Windows clears
  * it only on resuming after the catch, outside the guard). The writes' `memory` clobber orders
  * them against memory accesses and calls
- * (the backends' out-of-line C calls, a volatile accumulator), not against arithmetic on
+ * (the backends' out-of-line C calls, the bytes a comparison reads), not against arithmetic on
  * registers alone, which the compiler may move across them: the same limit as every program that
  * sets DIT.
  */
