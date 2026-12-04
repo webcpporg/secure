@@ -5,9 +5,9 @@
 // https://www.boost.org/LICENSE_1_0.txt)
 
 // constant_time_equal compares any two byte sequences (spans, arrays of bytes, secrets, string
-// views, Boost.Hash2 digests), tells them apart by any bit, calls sequences of different sizes
-// unequal without reading them, and enters the guard of <webcpp/secure/timing_guard.hpp> once
-// per call, from its own header.
+// views, Boost.Hash2 digests), tells them apart by any bit at every length and alignment, calls
+// sequences of different sizes unequal without reading them, and enters the guard of
+// <webcpp/secure/timing_guard.hpp> once per call, from its own header.
 
 #include "support/timing_seam.hpp"
 
@@ -193,6 +193,47 @@ void sizes() {
     BOOST_TEST(!secure::constant_time_equal(sixteen, fifteen));
 }
 
+/**
+ * Checks `length` bytes at `offset` of a 48-byte buffer against a copy, then against each one-bit
+ * flip of every byte, then with the bytes just outside the range changed.
+ */
+void check_range(std::size_t length, std::size_t offset) {
+    std::array<std::uint8_t, 48> first_buffer{};
+    for (std::size_t i = 0; i < first_buffer.size(); ++i) {
+        first_buffer[i] = static_cast<std::uint8_t>((i * 37U) + 11U);
+    }
+    std::array<std::uint8_t, 48> second_buffer = first_buffer;
+    std::span<std::uint8_t const> const first(first_buffer.data() + offset, length);
+    std::span<std::uint8_t> const second(second_buffer.data() + offset, length);
+    BOOST_TEST(secure::constant_time_equal(first, second));
+    for (std::size_t byte = 0; byte < length; ++byte) {
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            second[byte] ^= static_cast<std::uint8_t>(1U << bit);
+            BOOST_TEST(!secure::constant_time_equal(first, second));
+            second[byte] ^= static_cast<std::uint8_t>(1U << bit);
+        }
+    }
+    // Bytes outside the compared range are not read as part of it.
+    second_buffer[offset + length] ^= 0xFFU;
+    if (offset > 0) {
+        second_buffer[offset - 1] ^= 0xFFU;
+    }
+    BOOST_TEST(secure::constant_time_equal(first, second));
+}
+
+/**
+ * Every length from 0 to 40 at every offset from 0 to 7: the comparison reads whole 64-bit words
+ * first and the bytes past the last one after, and folds the words' differences into one byte, so
+ * that a flip in any byte of a word or of the tail, at any alignment, is told apart.
+ */
+void lengths_and_offsets() {
+    for (std::size_t length = 0; length <= 40; ++length) {
+        for (std::size_t offset = 0; offset < 8; ++offset) {
+            check_range(length, offset);
+        }
+    }
+}
+
 void guard_through_the_seam() {
     std::array<std::uint8_t, 32> const bytes = base_bytes();
     seam::timing_entries = 0;
@@ -254,6 +295,7 @@ int main() {
     mixed_pairs();
     bytes_by_value();
     sizes();
+    lengths_and_offsets();
     guard_through_the_seam();
     return webcpp::test::exit_status(boost::report_errors());
 }
