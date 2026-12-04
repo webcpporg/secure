@@ -21,6 +21,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <ranges>
 #include <span>
 #include <type_traits>
@@ -106,13 +107,16 @@ template <class Held>
 /**
  * Whether two byte sequences are equal, in a time that does not depend on their contents.
  *
- * Every byte is read, and no branch or index depends on one: the XOR of each pair is
- * accumulated with OR, each step through `constant_time::value_barrier`, so that the compiler
- * cannot know the accumulation settled and stop early, and reduced to one bit without a branch,
- * as BearSSL's tag check does. The accumulation stays in a register where the barrier is an
- * `asm` statement (GCC and clang, WebAssembly included): a `volatile` local, a store and a load
- * of memory at each byte, took longer under wasmtime on an AMD EPYC 9V74 for a nonzero
- * difference than for none (|t| 70 to 117 against 1 to 4 elsewhere, 2026-12-03). Sizes are public:
+ * Every byte is read, and no branch or index depends on one: the sequences are read eight bytes at
+ * a time as 64-bit words (the bytes past the last whole word one at a time), the XOR of each pair
+ * is accumulated with OR, each step through `constant_time::value_barrier`, so that the compiler
+ * cannot know the accumulation settled and stop early, and the accumulation is folded and reduced
+ * to one bit without a branch, as BearSSL's tag check does. The accumulation stays in a register
+ * where the barrier is an `asm` statement (GCC and clang, WebAssembly included). Under wasmtime,
+ * on hosted runners' AMD EPYC 9V74, the time depended on the bytes compared (dudect's case of 16
+ * bytes): with a `volatile` accumulator, a store and a load of memory at each byte, |t| 70 to 117
+ * against 1 to 4 elsewhere (2026-12-03); with a register accumulator read byte by byte, 2 to 10;
+ * read by words, 1 to 4 (2026-12-04). Natively every form read below 4. Sizes are public:
  * sequences of different sizes compare unequal without reading their contents. On 64-bit ARM the
  * comparison runs with DIT set where the CPU has it, and leaves the thread's DIT as it found it.
  *
@@ -136,14 +140,28 @@ template <class First, class Second>
     if (first_view.count != second_view.count) {
         return false;
     }
-    unsigned accumulated_difference = 0;
-    for (std::size_t byte_index = 0; byte_index < first_view.count; ++byte_index) {
+    constexpr std::size_t word_size = sizeof(std::uint64_t);
+    std::uint64_t accumulated_difference = 0;
+    std::size_t byte_index = 0;
+    for (; first_view.count - byte_index >= word_size; byte_index += word_size) {
+        std::uint64_t first_word = 0;
+        std::uint64_t second_word = 0;
+        std::memcpy(&first_word, first_view.first + byte_index, word_size);
+        std::memcpy(&second_word, second_view.first + byte_index, word_size);
+        accumulated_difference =
+            constant_time::value_barrier(accumulated_difference | (first_word ^ second_word));
+    }
+    for (; byte_index < first_view.count; ++byte_index) {
         auto const first_byte = static_cast<std::uint8_t>(first_view.first[byte_index]);
         auto const second_byte = static_cast<std::uint8_t>(second_view.first[byte_index]);
         accumulated_difference = constant_time::value_barrier(
-            accumulated_difference | static_cast<unsigned>(first_byte ^ second_byte));
+            accumulated_difference | static_cast<std::uint64_t>(first_byte ^ second_byte));
     }
-    unsigned const total_difference = accumulated_difference;
+    // Every byte's difference folded into the low byte: nonzero exactly when one of them is.
+    accumulated_difference |= accumulated_difference >> 32U;
+    accumulated_difference |= accumulated_difference >> 16U;
+    accumulated_difference |= accumulated_difference >> 8U;
+    auto const total_difference = static_cast<unsigned>(accumulated_difference & 0xFFU);
     // total_difference is at most 255: minus 1 wraps to the type's maximum only when it is 0.
     return (((total_difference - 1U) >> 8U) & 1U) != 0;
 }
