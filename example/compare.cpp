@@ -42,7 +42,7 @@ bool accept(std::span<std::uint8_t const> computed, std::span<std::uint8_t const
 
 int main() {
     std::array<std::uint8_t, 16> computed{};
-    std::iota(computed.begin(), computed.end(), std::uint8_t{0x10});
+    std::ranges::iota(computed, std::uint8_t{0x10});
     std::vector<std::uint8_t> received(computed.begin(), computed.end());
 
     // Different containers of bytes compare: an array, a vector, a span, a string_view, a
