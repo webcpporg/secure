@@ -1,7 +1,7 @@
 # secure
 
 secure holds the side-channel and secret-in-memory primitives that the libraries of
-[webcpp](https://github.com/webcpporg/webcpp) share, for C++20 on every target webcpp has: native
+[webcpp](https://github.com/webcpporg/webcpp) share, for C++23 on every target webcpp has: native
 (Linux, macOS, Windows with MSVC), wasip2, wasip3 and Emscripten. It holds no cryptographic
 algorithm: the DIT timing guard, `erase_secret`, `secret<N>`, `constant_time_equal`, the
 `declassify` marker and the constant-time building blocks, every name in `webcpp::secure`.
