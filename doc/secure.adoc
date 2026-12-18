@@ -14,7 +14,7 @@
 
 secure holds the side-channel and secret-in-memory primitives that the
 libraries of https://github.com/webcpporg/webcpp[webcpp] share, for a
-{cpp}20 program on every target webcpp has. It is not a cryptographic library:
+{cpp}23 program on every target webcpp has. It is not a cryptographic library:
 it holds no algorithm, only what an algorithm's implementation needs so that
 its timing and its secrets in memory do not leak, and what a program needs
 around an algorithm to do the same.
