@@ -23,7 +23,7 @@
 
 #ifdef WEBCPP_SECURE_CT_VALGRIND
 #include <valgrind/memcheck.h>
-#elif defined(WEBCPP_SECURE_CT_MSAN)
+#elifdef WEBCPP_SECURE_CT_MSAN
 #include <sanitizer/msan_interface.h>
 #endif
 
@@ -45,7 +45,7 @@ template <class T>
 void declassify(T& derived_value) noexcept {
 #ifdef WEBCPP_SECURE_CT_VALGRIND
     static_cast<void>(VALGRIND_MAKE_MEM_DEFINED(&derived_value, sizeof derived_value));
-#elif defined(WEBCPP_SECURE_CT_MSAN)
+#elifdef WEBCPP_SECURE_CT_MSAN
     __msan_unpoison(&derived_value, sizeof derived_value);
 #else
     static_cast<void>(derived_value);

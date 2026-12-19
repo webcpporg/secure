@@ -168,7 +168,7 @@ inline bool probe_dit() noexcept {
 #elif defined(WEBCPP_SECURE_TIMING_COVERED) && defined(_MSC_VER)
     static bool const has_dit = detail::probe_dit();
     return has_dit;
-#elif defined(WEBCPP_SECURE_TIMING_COVERED)
+#elifdef WEBCPP_SECURE_TIMING_COVERED
     constexpr unsigned long hwcap_dit = 1UL << 24U;  // HWCAP_DIT, asm/hwcap.h
     static bool const has_dit = (getauxval(AT_HWCAP) & hwcap_dit) != 0;
     return has_dit;
