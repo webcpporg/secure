@@ -44,9 +44,9 @@
 #ifdef _MSC_VER
 #include <excpt.h>
 #include <intrin.h>
-#elif defined(__APPLE__)
+#elifdef __APPLE__
 #include <sys/sysctl.h>
-#elif defined(__linux__)
+#elifdef __linux__
 #include <sys/auxv.h>
 #endif
 

@@ -32,7 +32,7 @@ void other_thread_untouched() {
     force_dit(false);
     std::promise<void> guard_entered;
     std::promise<bool> other_reading;
-    std::thread other([entered = guard_entered.get_future(), &other_reading]() mutable {
+    std::thread other([entered = guard_entered.get_future(), &other_reading] mutable {
         entered.wait();
         other_reading.set_value(dit_is_set());
     });
@@ -51,7 +51,7 @@ void this_thread_untouched() {
     force_dit(false);
     std::promise<void> other_guarded;
     std::promise<void> release;
-    std::thread other([&other_guarded, released = release.get_future()]() mutable {
+    std::thread other([&other_guarded, released = release.get_future()] mutable {
         timing_guard const guard;
         other_guarded.set_value();
         released.wait();

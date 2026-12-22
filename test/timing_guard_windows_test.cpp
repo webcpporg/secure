@@ -74,7 +74,7 @@ void program_set_dit_is_kept() {
     }
     BOOST_TEST(!dit_is_set());
 }
-#elif defined(WEBCPP_SECURE_TIMING_COVERED)
+#elifdef WEBCPP_SECURE_TIMING_COVERED
 // arm64 under an Apple system or Linux: a guard entered from clear leaves DIT clear (the full
 // checks are timing_guard_test's; this program's subject is Windows).
 void guard_restores_clear_dit() {
@@ -105,7 +105,7 @@ int main() {
         guard_survives_sleeps();
         program_set_dit_is_kept();
     }
-#elif defined(WEBCPP_SECURE_TIMING_COVERED)
+#elifdef WEBCPP_SECURE_TIMING_COVERED
     guard_restores_clear_dit();
 #else
     uncovered_answers_false();

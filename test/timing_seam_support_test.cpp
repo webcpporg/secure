@@ -68,10 +68,8 @@ void names_first_and_last_function() {
     BOOST_TEST(timing_first_entry != nullptr);
     BOOST_TEST(timing_last_entry != nullptr);
     if (timing_first_entry != nullptr && timing_last_entry != nullptr) {
-        BOOST_TEST(std::string_view{timing_first_entry}.find("first_guarded_function") !=
-                   std::string_view::npos);
-        BOOST_TEST(std::string_view{timing_last_entry}.find("second_guarded_function") !=
-                   std::string_view::npos);
+        BOOST_TEST(std::string_view{timing_first_entry}.contains("first_guarded_function"));
+        BOOST_TEST(std::string_view{timing_last_entry}.contains("second_guarded_function"));
     }
 }
 

@@ -27,6 +27,6 @@
 #ifndef WEBCPP_SECURE_TIMING_COVERED
 #error "the guard does not act on Windows on ARM64"
 #endif
-#elif defined(WEBCPP_SECURE_TIMING_COVERED)
+#elifdef WEBCPP_SECURE_TIMING_COVERED
 #error "the guard acts on a target it does not cover"
 #endif

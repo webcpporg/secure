@@ -242,8 +242,7 @@ void guard_through_the_seam() {
     BOOST_TEST_EQ(seam::timing_entries, 1U);
     BOOST_TEST(seam::timing_first_entry != nullptr);
     if (seam::timing_first_entry != nullptr) {
-        BOOST_TEST(std::string_view(seam::timing_first_entry).find("constant_time_equal") !=
-                   std::string_view::npos);
+        BOOST_TEST(std::string_view(seam::timing_first_entry).contains("constant_time_equal"));
     }
     // Each call is one guard, equal or not, and with unequal sizes too.
     seam::timing_entries = 0;

@@ -118,12 +118,12 @@ void seam_names_function_and_file() {
     seam_probe::guarded_function();
     std::string_view function = webcpp::secure::test::last_entry.function_name();
     std::string_view file = webcpp::secure::test::last_entry.file_name();
-    BOOST_TEST(function.find("seam_probe::guarded_function") != std::string_view::npos);
+    BOOST_TEST(function.contains("seam_probe::guarded_function"));
     BOOST_TEST(file.ends_with("timing_guard_seam_test.cpp"));
     seam_probe::engaged_function();
     function = webcpp::secure::test::last_entry.function_name();
     file = webcpp::secure::test::last_entry.file_name();
-    BOOST_TEST(function.find("seam_probe::engaged_function") != std::string_view::npos);
+    BOOST_TEST(function.contains("seam_probe::engaged_function"));
     BOOST_TEST(file.ends_with("timing_guard_seam_test.cpp"));
 }
 
